@@ -5,7 +5,8 @@ public class TopDownInteraction : MonoBehaviour
 {
     [SerializeField] private Camera sceneCamera;
     [SerializeField] private LayerMask interactableLayers;
-    [SerializeField] private float rotationSpeed = 120f;
+    [SerializeField] private float smoothRotationSpeed = 120f;
+    [SerializeField] private float scrollRotationSpeed = 15f; // degrees per scroll tick
 
     private Transform selected;
     private Plane dragPlane;
@@ -60,18 +61,30 @@ public class TopDownInteraction : MonoBehaviour
         if (Mouse.current.leftButton.wasReleasedThisFrame)
             dragging = false;
 
-        if (selected != null && Keyboard.current != null)
+        if (selected != null)
         {
-            float direction = 0f;
+            if (Keyboard.current != null)
+            {
+                float direction = 0f;
 
-            if (Keyboard.current.qKey.isPressed) direction -= 1f;
-            if (Keyboard.current.eKey.isPressed) direction += 1f;
+                if (Keyboard.current.qKey.isPressed) direction -= 1f;
+                if (Keyboard.current.eKey.isPressed) direction += 1f;
 
-            selected.Rotate(
-                Vector3.up,
-                direction * rotationSpeed * Time.deltaTime,
-                Space.World
-            );
+                selected.Rotate(
+                    Vector3.up,
+                    direction * smoothRotationSpeed * Time.deltaTime,
+                    Space.World
+                );
+            }
+            if (Mouse.current != null && Mouse.current.scroll.ReadValue().y != 0f)
+            {
+                float scrollDirection = Mouse.current.scroll.ReadValue().y / Mathf.Abs(Mouse.current.scroll.ReadValue().y);
+                selected.Rotate(
+                    Vector3.up,
+                    scrollDirection * scrollRotationSpeed,
+                    Space.World
+                );
+            }
         }
     }
 
