@@ -7,6 +7,7 @@ public class TopDownInteraction : MonoBehaviour
     [SerializeField] private LayerMask interactableLayers;
     [SerializeField] private float smoothRotationSpeed = 120f;
     [SerializeField] private float scrollRotationSpeed = 15f; // degrees per scroll tick
+    [SerializeField] private float scaleRate = 0.5f;
 
     private Transform selected;
     private Plane dragPlane;
@@ -63,6 +64,7 @@ public class TopDownInteraction : MonoBehaviour
 
         if (selected != null)
         {
+            bool scaleFlag = false;
             if (Keyboard.current != null)
             {
                 float direction = 0f;
@@ -75,8 +77,22 @@ public class TopDownInteraction : MonoBehaviour
                     direction * smoothRotationSpeed * Time.deltaTime,
                     Space.World
                 );
+
+                // scrollwheel object scaling
+                if (dragging && Keyboard.current.shiftKey.isPressed)
+                {
+                    scaleFlag = true;
+                    if (Mouse.current != null && Mouse.current.scroll.ReadValue().y != 0f)
+                    {
+                        float scrollDirection = Mouse.current.scroll.ReadValue().y / Mathf.Abs(Mouse.current.scroll.ReadValue().y);
+                        selected.localScale += new Vector3(scrollDirection * scaleRate, scrollDirection * scaleRate, 0);
+                        selected.localScale = new Vector3(Mathf.Max(0.1f, selected.localScale.x), Mathf.Max(0.1f, selected.localScale.y), selected.localScale.z);
+                    }
+                }
             }
-            if (Mouse.current != null && Mouse.current.scroll.ReadValue().y != 0f)
+
+            // scrollwheel rotation
+            if (dragging && !scaleFlag && Mouse.current != null && Mouse.current.scroll.ReadValue().y != 0f)
             {
                 float scrollDirection = Mouse.current.scroll.ReadValue().y / Mathf.Abs(Mouse.current.scroll.ReadValue().y);
                 selected.Rotate(
