@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
 
 public class TopDownInteraction : MonoBehaviour
 {
@@ -33,6 +35,9 @@ public class TopDownInteraction : MonoBehaviour
         {
             dragging = false;
             selected = null;
+
+            // Raycast UI directly: input module pointer state may lag Update by one frame.
+            if (IsPointerOverUI()) return;
 
             if (Physics.Raycast(
                 ray, out RaycastHit hit,
@@ -102,6 +107,18 @@ public class TopDownInteraction : MonoBehaviour
                 );
             }
         }
+    }
+
+    private static bool IsPointerOverUI()
+    {
+        if (EventSystem.current == null) return false;
+        var pointer = new PointerEventData(EventSystem.current)
+        {
+            position = Mouse.current.position.ReadValue()
+        };
+        var hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointer, hits);
+        return hits.Exists(hit => hit.module is UnityEngine.UI.GraphicRaycaster);
     }
 
     private void OnDisable()
