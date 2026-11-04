@@ -11,6 +11,16 @@ public class TopDownInteraction : MonoBehaviour
     [SerializeField] private float scrollRotationSpeed = 15f; // degrees per scroll tick
     [SerializeField] private float scaleRate = 0.5f;
 
+    [Header("Block Sound Effects")]
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField] private AudioClip releaseSound;
+    [SerializeField, Range(0f, 1f)] private float pickupVolume = 0.65f;
+    [SerializeField, Range(0f, 1f)] private float releaseVolume = 0.8f;
+    [SerializeField, Range(0.5f, 2f)] private float pickupPitch = 1.2f;
+    [SerializeField, Range(0.5f, 2f)] private float releasePitch = 1f;
+
+    private AudioSource pickupSource;
+    private AudioSource releaseSource;
     private Transform selected;
     private Plane dragPlane;
     private Vector3 dragOffset;
@@ -20,6 +30,9 @@ public class TopDownInteraction : MonoBehaviour
     {
         if (sceneCamera == null)
             sceneCamera = Camera.main;
+
+        pickupSource = CreateSoundSource();
+        releaseSource = CreateSoundSource();
     }
 
     private void Update()
@@ -52,6 +65,7 @@ public class TopDownInteraction : MonoBehaviour
                 {
                     dragOffset = selected.position - ray.GetPoint(distance);
                     dragging = true;
+                    PlaySound(pickupSource, pickupSound, pickupVolume, pickupPitch);
                 }
             }
         }
@@ -65,7 +79,11 @@ public class TopDownInteraction : MonoBehaviour
         }
 
         if (Mouse.current.leftButton.wasReleasedThisFrame)
+        {
+            if (dragging && selected != null)
+                PlaySound(releaseSource, releaseSound, releaseVolume, releasePitch);
             dragging = false;
+        }
 
         if (selected != null)
         {
@@ -107,6 +125,22 @@ public class TopDownInteraction : MonoBehaviour
                 );
             }
         }
+    }
+
+    private AudioSource CreateSoundSource()
+    {
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f; // Consistent volume with the fixed overhead camera.
+        return source;
+    }
+
+    private static void PlaySound(AudioSource source, AudioClip clip, float volume, float pitch)
+    {
+        if (source == null || clip == null) return;
+        source.pitch = pitch;
+        source.PlayOneShot(clip, volume);
     }
 
     private static bool IsPointerOverUI()

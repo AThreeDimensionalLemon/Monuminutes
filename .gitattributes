@@ -170,5 +170,5 @@ Packages/packages-lock.json linguist-generated
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
 
-# exceptions for LFG Audio File
+# Exceptions for LFG Audio files
 Assets/Audio/StoneDropping.mp3 -filter -diff -merge -text

@@ -1179,6 +1179,12 @@ MonoBehaviour:
   smoothRotationSpeed: 120
   scrollRotationSpeed: 15
   scaleRate: 0.5
+  pickupSound: {fileID: 8300000, guid: 1dde13461f984040b6fd8f6799080536, type: 3}
+  releaseSound: {fileID: 8300000, guid: 1dde13461f984040b6fd8f6799080536, type: 3}
+  pickupVolume: 0.65
+  releaseVolume: 0.8
+  pickupPitch: 1.2
+  releasePitch: 1
 --- !u!114 &1123766860
 MonoBehaviour:
   m_ObjectHideFlags: 0
